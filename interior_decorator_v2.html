@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Interior Decorator — ELA 30-1 Prep</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400;1,600&family=Crimson+Pro:ital,wght@0,300;0,400;1,300;1,400&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --ink: #1a1208; --parchment: #f5f0e8; --aged: #e8dfc8;
+  --rust: #8b3a2a; --gold: #c9a84c; --faded: #9a8f7a; --devil-red: #6b1f1f;
+  --green: #2d6a2d;
+}
+body {
+  background: var(--parchment);
+  font-family: 'Crimson Pro', Georgia, serif;
+  color: var(--ink); min-height: 100vh;
+  background-image: radial-gradient(ellipse at 20% 20%, rgba(201,168,76,0.08) 0%, transparent 50%), radial-gradient(ellipse at 80% 80%, rgba(107,31,31,0.06) 0%, transparent 50%);
+}
+
+/* ─── HEADER ─── */
+header { text-align:center; padding:60px 20px 40px; border-bottom:1px solid rgba(154,143,122,0.3); }
+header::before { content:'❧'; display:block; font-size:1.4rem; color:var(--gold); margin-bottom:16px; opacity:0.7; }
+header h1 { font-family:'Playfair Display',serif; font-size:clamp(2rem,5vw,3.2rem); font-weight:400; font-style:italic; color:var(--ink); line-height:1.2; }
+header p.byline { margin-top:10px; font-size:1rem; color:var(--faded); letter-spacing:0.15em; text-transform:uppercase; font-weight:300; }
+header p.subtitle { margin-top:18px; font-size:1.05rem; color:var(--faded); font-style:italic; max-width:500px; margin-left:auto; margin-right:auto; line-height:1.6; }
+
+/* ─── NAV ─── */
+.page-nav {
+  position:fixed; bottom:24px; left:50%; transform:translateX(-50%);
+  display:flex; gap:2px; background:var(--ink); padding:4px; border-radius:4px;
+  z-index:1000; box-shadow:0 8px 32px rgba(26,18,8,0.35); flex-wrap:wrap; justify-content:center;
+}
+.nav-btn {
+  padding:9px 18px; border:none; background:transparent; color:rgba(245,240,232,0.5);
+  font-family:'Crimson Pro',serif; font-size:0.82rem; letter-spacing:0.09em;
+  text-transform:uppercase; cursor:pointer; border-radius:2px; transition:all 0.2s; white-space:nowrap;
+}
+.nav-btn.active { background:var(--gold); color:var(--ink); font-weight:600; }
+.nav-btn:hover:not(.active) { color:var(--parchment); }
+
+/* ─── INSTRUCTION ─── */
+.instruction { text-align:center; padding:24px 20px; font-size:0.9rem; color:var(--faded); letter-spacing:0.08em; text-transform:uppercase; }
+.instruction span { display:inline-block; border:1px solid var(--gold); padding:6px 18px; border-radius:2px; color:var(--gold); }
+
+/* ─── STUDY GUIDE MAIN ─── */
+main { max-width:1100px; margin:0 auto; padding:20px 20px 100px; }
+
+/* STANZA CARD */
+.stanza-card {
+  display:grid; grid-template-columns:1fr 1fr; gap:0; margin-bottom:4px;
+  border:1px solid rgba(154,143,122,0.2); background:rgba(255,253,248,0.6);
+  transition:all 0.3s ease; cursor:pointer; position:relative; overflow:hidden;
+  opacity:0; transform:translateY(12px); animation:fadeUp 0.5s ease forwards;
+}
+.stanza-card::before { content:''; position:absolute; left:0; top:0; bottom:0; width:3px; background:var(--gold); opacity:0; transition:opacity 0.3s ease; }
+.stanza-card.active { background:rgba(255,253,248,0.95); border-color:rgba(201,168,76,0.4); box-shadow:0 4px 24px rgba(139,58,42,0.08); }
+.stanza-card.active::before { opacity:1; }
+.stanza-card:nth-child(1){animation-delay:0.1s} .stanza-card:nth-child(2){animation-delay:0.2s}
+.stanza-card:nth-child(3){animation-delay:0.3s} .stanza-card:nth-child(4){animation-delay:0.4s}
+@keyframes fadeUp { to { opacity:1; transform:translateY(0); } }
+
+.poem-side { padding:36px 40px 36px 44px; border-right:1px solid rgba(154,143,122,0.15); }
+.stanza-num { font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:14px; font-weight:400; }
+.poem-text { font-family:'Playfair Display',serif; font-size:clamp(0.95rem,1.5vw,1.1rem); font-style:italic; line-height:1.9; color:var(--ink); }
+.poem-text .highlight { background:linear-gradient(180deg,transparent 60%,rgba(201,168,76,0.25) 60%); transition:background 0.3s; }
+.stanza-card.active .poem-text .highlight { background:linear-gradient(180deg,transparent 55%,rgba(201,168,76,0.4) 55%); }
+
+.analysis-side { padding:36px 44px 36px 40px; display:flex; flex-direction:column; justify-content:flex-start; }
+.analysis-tag { display:inline-block; font-size:0.65rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--rust); border:1px solid rgba(139,58,42,0.3); padding:3px 10px; margin-bottom:14px; width:fit-content; }
+.analysis-title { font-family:'Playfair Display',serif; font-size:1.15rem; font-weight:700; color:var(--ink); margin-bottom:14px; line-height:1.3; }
+.analysis-body { font-size:1rem; line-height:1.75; color:#3a3028; font-weight:300; }
+.analysis-body p { margin-bottom:10px; } .analysis-body p:last-child { margin-bottom:0; }
+.key-word { display:inline; font-style:italic; font-weight:400; color:var(--rust); }
+.collapsed-hint { font-size:0.9rem; color:var(--faded); font-style:italic; display:flex; align-items:center; gap:8px; margin-top:auto; }
+.collapsed-hint .arrow { display:inline-block; width:20px; height:20px; border:1px solid var(--gold); border-radius:50%; text-align:center; line-height:18px; font-size:0.7rem; color:var(--gold); font-style:normal; }
+.analysis-content { display:none; }
+.stanza-card.active .analysis-content { display:block; }
+.stanza-card.active .collapsed-hint { display:none; }
+.theme-pill { margin-top:16px; padding:8px 14px; background:rgba(139,58,42,0.06); border-left:2px solid var(--rust); font-size:0.88rem; color:var(--devil-red); font-style:italic; line-height:1.5; }
+.theme-pill strong { font-style:normal; font-weight:600; font-size:0.75rem; letter-spacing:0.1em; text-transform:uppercase; display:block; margin-bottom:3px; color:var(--rust); }
+
+/* THESIS */
+.thesis-section { margin-top:48px; padding:40px; border:1px solid rgba(201,168,76,0.4); background:rgba(201,168,76,0.04); position:relative; }
+.thesis-section::before { content:'"'; position:absolute; top:-20px; left:36px; font-family:'Playfair Display',serif; font-size:5rem; color:var(--gold); opacity:0.3; line-height:1; }
+.thesis-label { font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:16px; }
+.thesis-text { font-family:'Playfair Display',serif; font-size:clamp(1rem,1.8vw,1.2rem); font-style:italic; line-height:1.8; color:var(--ink); }
+.thesis-text em { font-style:normal; border-bottom:1px solid var(--gold); }
+
+/* DEVICES */
+.devices-section { margin-top:36px; display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:2px; }
+.device-card { padding:20px 24px; background:rgba(255,253,248,0.8); border:1px solid rgba(154,143,122,0.15); }
+.device-name { font-size:0.7rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--gold); margin-bottom:8px; }
+.device-desc { font-size:0.92rem; line-height:1.6; color:#3a3028; font-weight:300; }
+
+/* REAL WORLD */
+.realworld-section { margin-top:48px; padding:48px 0 0; border-top:1px solid rgba(154,143,122,0.2); }
+.rw-header { text-align:center; margin-bottom:32px; padding:0 20px; }
+.rw-label { font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); display:block; margin-bottom:10px; }
+.rw-title { font-family:'Playfair Display',serif; font-size:clamp(1.4rem,3vw,2rem); font-weight:400; font-style:italic; color:var(--ink); margin-bottom:12px; }
+.rw-intro { font-size:1rem; line-height:1.7; color:#5a5040; max-width:680px; margin:0 auto; font-weight:300; }
+.rw-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(300px,1fr)); gap:2px; }
+.rw-card { background:rgba(255,253,248,0.7); border:1px solid rgba(154,143,122,0.15); cursor:pointer; transition:all 0.25s; }
+.rw-card:hover { background:rgba(255,253,248,0.95); }
+.rw-card-header { display:flex; align-items:center; gap:14px; padding:20px 22px; }
+.rw-icon { color:var(--gold); font-size:1.2rem; flex-shrink:0; opacity:0.6; }
+.rw-tag { display:block; font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--rust); margin-bottom:3px; }
+.rw-card-title { font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; color:var(--ink); line-height:1.2; margin:0; }
+.rw-expand { margin-left:auto; font-size:1.2rem; color:var(--gold); flex-shrink:0; transition:transform 0.25s; font-style:normal; }
+.rw-card.open .rw-expand { transform:rotate(45deg); }
+.rw-card-body { padding:0 22px; max-height:0; overflow:hidden; transition:max-height 0.4s ease, padding 0.3s; }
+.rw-card.open .rw-card-body { max-height:600px; padding-bottom:22px; }
+.rw-summary { font-style:italic; color:var(--faded); font-size:0.92rem; margin-bottom:12px; line-height:1.5; border-top:1px solid rgba(154,143,122,0.15); padding-top:14px; }
+.rw-detail p { font-size:0.95rem; line-height:1.75; color:#3a3028; font-weight:300; margin-bottom:10px; }
+.rw-exam-tip { margin-top:14px; padding:12px 14px; background:rgba(139,58,42,0.06); border-left:2px solid var(--rust); font-size:0.86rem; line-height:1.6; color:var(--devil-red); }
+.rw-exam-tip strong { display:block; font-size:0.7rem; letter-spacing:0.1em; text-transform:uppercase; margin-bottom:4px; color:var(--rust); }
+
+/* ─── PLANNING GUIDE PAGE ─── */
+#planning-page { display:none; }
+.plan-hero { background:var(--ink); padding:64px 20px 48px; text-align:center; }
+.plan-hero-inner { max-width:720px; margin:0 auto; }
+.plan-badge { display:inline-block; border:1px solid var(--gold); color:var(--gold); font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; padding:5px 16px; margin-bottom:18px; }
+.plan-hero-title { font-family:'Playfair Display',serif; font-size:clamp(1.8rem,4vw,2.6rem); font-style:italic; font-weight:400; color:var(--parchment); margin-bottom:14px; }
+.plan-hero-sub { font-size:1rem; color:rgba(245,240,232,0.5); font-style:italic; line-height:1.6; }
+.plan-context-bar { background:rgba(201,168,76,0.08); border-bottom:1px solid rgba(201,168,76,0.2); padding:16px 20px; }
+.plan-context-inner { max-width:900px; margin:0 auto; display:flex; flex-wrap:wrap; gap:12px 30px; font-size:0.85rem; color:var(--faded); }
+.plan-context-inner strong { color:var(--ink); }
+
+/* Prompt tabs */
+.plan-body { max-width:1050px; margin:0 auto; padding:40px 20px 100px; }
+.prompt-tabs { display:flex; gap:2px; margin-bottom:32px; }
+.ptab { flex:1; padding:14px 10px; border:1px solid rgba(154,143,122,0.2); background:rgba(255,253,248,0.5); cursor:pointer; text-align:center; transition:all 0.2s; }
+.ptab.active { background:var(--ink); border-color:var(--ink); }
+.ptab-label { font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--faded); margin-bottom:4px; }
+.ptab.active .ptab-label { color:var(--gold); }
+.ptab-title { font-family:'Playfair Display',serif; font-size:0.95rem; font-style:italic; color:var(--ink); line-height:1.3; }
+.ptab.active .ptab-title { color:var(--parchment); }
+
+.prompt-panel { display:none; }
+.prompt-panel.active { display:block; }
+
+/* Prompt header */
+.pp-header { margin-bottom:28px; padding:24px 28px; border:1px solid rgba(201,168,76,0.3); background:rgba(201,168,76,0.04); }
+.pp-prompt-label { font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:8px; }
+.pp-prompt-text { font-family:'Playfair Display',serif; font-size:1.05rem; font-style:italic; line-height:1.7; color:var(--ink); }
+
+/* Planning grid */
+.plan-grid { display:grid; grid-template-columns:1fr 1fr; gap:2px; margin-bottom:2px; }
+@media(max-width:700px){ .plan-grid { grid-template-columns:1fr; } }
+
+.plan-block { padding:24px 26px; background:rgba(255,253,248,0.8); border:1px solid rgba(154,143,122,0.15); }
+.plan-block-full { padding:24px 26px; background:rgba(255,253,248,0.8); border:1px solid rgba(154,143,122,0.15); margin-top:2px; }
+.pb-label { font-size:0.65rem; letter-spacing:0.18em; text-transform:uppercase; color:var(--gold); margin-bottom:10px; }
+.pb-title { font-family:'Playfair Display',serif; font-size:1.05rem; font-weight:700; color:var(--ink); margin-bottom:12px; line-height:1.3; }
+.pb-body { font-size:0.92rem; line-height:1.75; color:#3a3028; font-weight:300; }
+.pb-body p { margin-bottom:8px; } .pb-body p:last-child { margin-bottom:0; }
+.pb-body strong { color:var(--ink); font-weight:600; }
+.pb-body em { color:var(--rust); font-style:italic; }
+
+/* Thesis options */
+.thesis-option { margin-bottom:12px; padding:14px 16px; border-left:3px solid var(--gold); background:rgba(201,168,76,0.05); }
+.thesis-option:last-child { margin-bottom:0; }
+.to-label { font-size:0.65rem; letter-spacing:0.12em; text-transform:uppercase; color:var(--faded); margin-bottom:6px; }
+.to-text { font-family:'Playfair Display',serif; font-size:0.95rem; font-style:italic; line-height:1.65; color:var(--ink); }
+
+/* Evidence table */
+.ev-table { width:100%; border-collapse:collapse; font-size:0.88rem; }
+.ev-table th { padding:8px 12px; background:var(--ink); color:var(--gold); font-size:0.65rem; letter-spacing:0.12em; text-transform:uppercase; font-weight:400; text-align:left; }
+.ev-table td { padding:10px 12px; border-bottom:1px solid rgba(154,143,122,0.15); vertical-align:top; line-height:1.55; color:#3a3028; }
+.ev-table tr:last-child td { border-bottom:none; }
+.ev-quote { font-style:italic; color:var(--ink); font-family:'Playfair Display',serif; font-size:0.85rem; }
+.ev-move { font-size:0.83rem; color:#5a5040; font-weight:300; }
+
+/* Structure steps */
+.struct-steps { counter-reset:step; }
+.struct-step { display:flex; gap:14px; margin-bottom:10px; align-items:flex-start; }
+.struct-step::before { counter-increment:step; content:counter(step); width:24px; height:24px; background:var(--ink); color:var(--gold); border-radius:50%; font-size:0.75rem; display:flex; align-items:center; justify-content:center; flex-shrink:0; margin-top:2px; font-family:'Crimson Pro',serif; }
+.ss-text { font-size:0.9rem; line-height:1.6; color:#3a3028; font-weight:300; }
+.ss-text strong { color:var(--ink); font-weight:600; }
+
+/* Connect angles */
+.connect-list { list-style:none; }
+.connect-list li { padding:8px 0 8px 20px; border-bottom:1px solid rgba(154,143,122,0.1); font-size:0.9rem; line-height:1.55; color:#3a3028; font-weight:300; position:relative; }
+.connect-list li::before { content:'→'; position:absolute; left:0; color:var(--gold); font-style:normal; }
+.connect-list li:last-child { border-bottom:none; }
+
+/* Avoid box */
+.avoid-box { margin-top:2px; padding:18px 22px; background:rgba(107,31,31,0.05); border:1px solid rgba(107,31,31,0.2); }
+.avoid-box .ab-label { font-size:0.65rem; letter-spacing:0.15em; text-transform:uppercase; color:var(--devil-red); margin-bottom:10px; }
+.avoid-row { display:flex; gap:16px; margin-bottom:8px; font-size:0.87rem; line-height:1.5; }
+.avoid-row:last-child { margin-bottom:0; }
+.avoid-x { color:var(--devil-red); flex-shrink:0; font-weight:700; }
+.avoid-check { color:var(--green); flex-shrink:0; font-weight:700; }
+.avoid-bad { color:#5a3028; font-weight:300; }
+.avoid-good { color:#2a4a2a; font-weight:300; }
+
+/* ─── ESSAY PAGES ─── */
+#essay1-page, #essay2-page { display:none; }
+
+.essay-hero { padding:64px 20px 48px; text-align:center; }
+.essay-hero.p1 { background:#1a1208; }
+.essay-hero.p2 { background:#0e1a1a; }
+.essay-hero-inner { max-width:760px; margin:0 auto; }
+.essay-badge { display:inline-block; border:1px solid var(--gold); color:var(--gold); font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; padding:5px 16px; margin-bottom:18px; }
+.essay-prompt-label { font-size:0.75rem; letter-spacing:0.15em; text-transform:uppercase; color:rgba(245,240,232,0.4); margin-bottom:8px; }
+.essay-title { font-family:'Playfair Display',serif; font-size:clamp(1.8rem,4vw,2.8rem); font-style:italic; font-weight:400; color:var(--parchment); margin-bottom:14px; }
+.essay-prompt-text { font-size:0.95rem; color:rgba(245,240,232,0.5); font-style:italic; max-width:620px; margin:0 auto 18px; line-height:1.65; }
+.essay-meta-row { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-bottom:18px; }
+.essay-pill { font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; padding:4px 12px; border:1px solid rgba(245,240,232,0.2); color:rgba(245,240,232,0.5); border-radius:2px; }
+.essay-pill.grade { border-color:var(--gold); color:var(--gold); }
+.essay-note { font-size:0.87rem; color:rgba(245,240,232,0.38); max-width:480px; margin:0 auto; line-height:1.6; }
+
+/* Essay layout */
+.essay-layout { display:grid; grid-template-columns:260px 1fr; max-width:1060px; margin:0 auto; padding:44px 20px 100px; gap:36px; align-items:start; }
+@media(max-width:780px){ .essay-layout { grid-template-columns:1fr; } }
+
+/* Sidebar rubric */
+.essay-sidebar-sticky { position:sticky; top:24px; }
+.esb-label { font-size:0.65rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:12px; }
+.rubric-card { border:1px solid rgba(154,143,122,0.2); margin-bottom:10px; overflow:hidden; }
+.rc-header { background:rgba(26,18,8,0.05); padding:8px 14px; font-size:0.72rem; letter-spacing:0.1em; text-transform:uppercase; color:var(--faded); border-bottom:1px solid rgba(154,143,122,0.15); }
+.rc-grade { padding:8px 14px; font-family:'Playfair Display',serif; font-size:1rem; font-weight:700; color:var(--green); border-bottom:1px solid rgba(154,143,122,0.15); }
+.rc-list { list-style:none; padding:10px 14px; }
+.rc-list li { font-size:0.8rem; line-height:1.5; color:#3a3028; padding:3px 0; display:flex; align-items:flex-start; gap:6px; }
+.rc-check { color:var(--green); flex-shrink:0; }
+.esb-note { padding:14px; background:rgba(201,168,76,0.06); border:1px solid rgba(201,168,76,0.25); font-size:0.83rem; line-height:1.65; color:#3a3028; }
+
+/* Essay article */
+.essay-article { position:relative; }
+.ea-para { position:relative; margin-bottom:26px; padding-left:38px; }
+.ea-para p { font-size:1.07rem; line-height:1.9; color:#2a2018; font-weight:300; }
+.ea-para p em { font-style:italic; }
+.ea-para p + p { margin-top:12px; }
+.ea-marker {
+  position:absolute; left:0; top:4px; width:25px; height:25px;
+  background:var(--ink); color:var(--gold); border-radius:50%; font-size:0.7rem;
+  display:flex; align-items:center; justify-content:center; cursor:pointer;
+  font-style:normal; font-family:'Crimson Pro',serif; transition:background 0.2s;
+  user-select:none; z-index:2; flex-shrink:0;
+}
+.ea-marker:hover { background:var(--gold); color:var(--ink); }
+.ea-marker.open { background:var(--gold); color:var(--ink); }
+
+/* Annotation popup */
+.annotation-popup {
+  display:none; position:fixed; bottom:86px; left:50%; transform:translateX(-50%);
+  width:min(560px,90vw); background:var(--ink); border:1px solid var(--gold);
+  padding:18px 22px; z-index:600; box-shadow:0 12px 48px rgba(0,0,0,0.4);
+}
+.annotation-popup.visible { display:block; animation:popIn 0.2s ease; }
+@keyframes popIn { from{opacity:0;transform:translateX(-50%) translateY(8px)} to{opacity:1;transform:translateX(-50%) translateY(0)} }
+.ap-close { position:absolute; top:10px; right:14px; background:none; border:none; color:var(--faded); font-size:0.9rem; cursor:pointer; }
+.ap-close:hover { color:var(--gold); }
+.ap-text { font-size:0.9rem; line-height:1.7; color:rgba(245,240,232,0.85); font-weight:300; }
+
+/* Steal section */
+.steal-section { background:rgba(26,18,8,0.04); border-top:1px solid rgba(154,143,122,0.2); padding:50px 20px 100px; }
+.steal-label { text-align:center; font-size:0.7rem; letter-spacing:0.2em; text-transform:uppercase; color:var(--gold); margin-bottom:28px; }
+.steal-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(260px,1fr)); gap:2px; max-width:980px; margin:0 auto; }
+.steal-card { background:var(--parchment); border:1px solid rgba(154,143,122,0.15); padding:22px 24px; }
+.steal-num { display:block; font-size:0.65rem; letter-spacing:0.2em; color:var(--gold); margin-bottom:8px; }
+.steal-title { font-family:'Playfair Display',serif; font-size:0.93rem; font-weight:700; margin-bottom:7px; color:var(--ink); line-height:1.3; }
+.steal-desc { font-size:0.86rem; line-height:1.6; color:#5a5040; font-weight:300; }
+
+/* ─── FOOTER ─── */
+footer { text-align:center; padding:40px 20px; border-top:1px solid rgba(154,143,122,0.2); color:var(--faded); font-size:0.85rem; letter-spacing:0.05em; }
+footer::before { content:'— ❧ —'; display:block; color:var(--gold); margin-bottom:12px; font-size:1rem; opacity:0.6; }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>The Interior Decorator</h1>
+  <p class="byline">Margaret Atwood — ELA 30-1 Exam Prep</p>
+  <p class="subtitle">Assessment: Feb 23, 2026 · Vretta · 80 minutes · Prompting Texts: Interior Decorator + Frames</p>
+</header>
+
+<!-- ════════════════ STUDY GUIDE ════════════════ -->
+<div id="study-page">
+<div class="instruction"><span>Click any stanza to reveal its analysis</span></div>
+<main>
+
+  <div class="stanza-card" onclick="toggleStanza(this)">
+    <div class="poem-side">
+      <p class="stanza-num">Stanza I</p>
+      <p class="poem-text">I practise the <span class="highlight">outworn Victorian art</span><br>Of hooking wool roses to cover<br>The <span class="highlight">piano legs; limbs rather;</span> but under<br>These ornate surfaces, the <span class="highlight">hard<br>Naked wood is still there.</span></p>
+    </div>
+    <div class="analysis-side">
+      <div class="collapsed-hint"><span class="arrow">+</span> Click to uncover the meaning</div>
+      <div class="analysis-content">
+        <span class="analysis-tag">Surface vs. Reality</span>
+        <p class="analysis-title">The project of concealment begins — and fails immediately.</p>
+        <div class="analysis-body">
+          <p><span class="key-word">"Outworn"</span> signals immediately that this tradition is absurd and outdated. Victorians covered piano legs because "legs" suggested the human body. The correction — "legs; <em>limbs</em> rather" — happens in real time. The speaker catches herself mid-word and self-censors. That one moment enacts the entire poem's argument: the split-second internal policing that is how conformity actually works.</p>
+          <p><span class="key-word">"The hard / Naked wood is still there."</span> "Naked" is deliberate. Raw, real, unashamed. The decoration does not eliminate the authentic material beneath it. The poem announces its own thesis in the opening stanza.</p>
+        </div>
+        <div class="theme-pill"><strong>Both Prompts</strong> Self-perception: she sees herself as correct to cover the legs. Others see: the self-censorship itself. Doubt: she practises the art without questioning it. Conviction: outworn — but she continues.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stanza-card" onclick="toggleStanza(this)">
+    <div class="poem-side">
+      <p class="stanza-num">Stanza II</p>
+      <p class="poem-text">I am <span class="highlight">industrious and clever</span><br>With my hands: I <span class="highlight">execute</span> in paint<br>Landscapes on doorpanels and screens.<br>Down my <span class="highlight">arranged vistas,</span> furniture<br>And pillows flourish in plump scenery<br>And on my table stands a <span class="highlight">miniature<br>Lemon tree in a small china garden.</span></p>
+    </div>
+    <div class="analysis-side">
+      <div class="collapsed-hint"><span class="arrow">+</span> Click to uncover the meaning</div>
+      <div class="analysis-content">
+        <span class="analysis-tag">Pride in Performance</span>
+        <p class="analysis-title">The speaker is not reluctant about concealment. She is <em>proud</em> of it.</p>
+        <div class="analysis-body">
+          <p><span class="key-word">"Industrious and clever"</span> — this is self-praise. Her genuine skill has been redirected entirely into performance. <span class="key-word">"Execute"</span> means to carry out a task and to kill. She executes art; she simultaneously executes authentic expression.</p>
+          <p>The <span class="key-word">miniature lemon tree in a small china garden</span> is the poem's richest symbol. A lemon tree belongs outside, growing freely, producing sharp fruit. This one is shrunk to fit a decorative china pot — artificial, fragile, indoors. Conformity doesn't destroy identity. It <em>miniaturises</em> it.</p>
+        </div>
+        <div class="theme-pill"><strong>Prompt 1 angle</strong> She perceives herself as tasteful and accomplished. What others see: a life where everything real has been made small and decorative.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stanza-card" onclick="toggleStanza(this)">
+    <div class="poem-side">
+      <p class="stanza-num">Stanza III — The Heart of the Poem</p>
+      <p class="poem-text">It is <span class="highlight">prudent to thus restrain one's eden</span><br>Indoors. I <span class="highlight">never eat my bitter lemons</span><br>And everything remains in its own spot<br>Except the devil, who is <span class="highlight">under the piano</span><br>With a <span class="highlight">fringed purple tablecloth over<br>Him.</span> I <span class="highlight">hear him sucking lemon rinds.</span></p>
+    </div>
+    <div class="analysis-side">
+      <div class="collapsed-hint"><span class="arrow">+</span> Click to uncover the meaning</div>
+      <div class="analysis-content">
+        <span class="analysis-tag">The Volta — Everything Breaks Open</span>
+        <p class="analysis-title">Suppression is not silence. The authentic self is <em>audible.</em></p>
+        <div class="analysis-body">
+          <p><span class="key-word">"Prudent"</span> is the most important word. Wisdom, caution, sensibility. The speaker has rationalised her own suppression as good judgment — she is her own enforcer now. <span class="key-word">"Never eat my bitter lemons"</span> — she keeps the lemon tree as decoration but refuses authentic experience.</p>
+          <p>The devil hides under the piano — the original site of concealment. Covered in a <span class="key-word">"fringed purple tablecloth"</span> — even here, she decorates. And: <span class="key-word">"I hear him."</span> One word. The conviction hears the doubt. The performance hears the authentic self. You cannot silence what is real.</p>
+        </div>
+        <div class="theme-pill"><strong>Prompt 2 key line</strong> "I hear him" = conviction cannot silence doubt. The doubt persists, feeds, exists independently of whether the conviction acknowledges it.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="stanza-card" onclick="toggleStanza(this)">
+    <div class="poem-side">
+      <p class="stanza-num">Stanza IV — The Final Verdict</p>
+      <p class="poem-text">I cannot make him <span class="highlight">blend with my decor</span><br>Even with roses: <span class="highlight">his tail sticks out behind.</span></p>
+    </div>
+    <div class="analysis-side">
+      <div class="collapsed-hint"><span class="arrow">+</span> Click to uncover the meaning</div>
+      <div class="analysis-content">
+        <span class="analysis-tag">Futility — The Performance Fails</span>
+        <p class="analysis-title">The project of concealment is not just incomplete — it is <em>visible.</em></p>
+        <div class="analysis-body">
+          <p>Two lines. Short. Devastating. The speaker has tried to incorporate the devil — she's tried roses, the poem's central decoration. It fails. <span class="key-word">"His tail sticks out behind"</span> — cartoonish, absurd, precise. The image says: from the outside, the performance looks ridiculous. The tail is visible to everyone.</p>
+          <p>The poem denies resolution. No liberation. No self-acceptance. The tail still protrudes. The speaker will presumably keep decorating. That is the tragedy — and the poem's final argument.</p>
+        </div>
+        <div class="theme-pill"><strong>Both Prompts</strong> P1: Others see the tail. The speaker believes the performance is complete. P2: The conviction cannot incorporate the doubt. Both persist. Neither wins.</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="thesis-section">
+    <p class="thesis-label">Central Argument — The Poem's Core</p>
+    <p class="thesis-text">In <em>"The Interior Decorator,"</em> Atwood argues that when individuals invest their energy in concealing their authentic selves to meet inherited social expectations, they construct an <em>elaborate performance that can never be complete</em> — the truth persists beneath the surface, <em>muffled but audible,</em> while the individual lives a diminished life of arranged surfaces and bitter lemons never eaten.</p>
+  </div>
+
+  <div class="devices-section">
+    <div class="device-card"><p class="device-name">Extended Metaphor</p><p class="device-desc">Interior decorating = suppressing the authentic self. Every object is a layer of concealment.</p></div>
+    <div class="device-card"><p class="device-name">Irony</p><p class="device-desc">"Prudent" = self-suppression framed as wisdom. "Execute" = art-making as killing.</p></div>
+    <div class="device-card"><p class="device-name">Symbolism</p><p class="device-desc">Lemon tree = authentic self miniaturised. Devil = repressed truth. Piano = the site of performance.</p></div>
+    <div class="device-card"><p class="device-name">Volta</p><p class="device-desc">"Except the devil" — one word breaks the illusion of total control.</p></div>
+    <div class="device-card"><p class="device-name">Diction</p><p class="device-desc">"Naked," "bitter," "hard" — words of raw reality puncturing the decorative surface.</p></div>
+    <div class="device-card"><p class="device-name">Self-Correction</p><p class="device-desc">"Legs; limbs rather" — internalized social policing enacted in real time mid-sentence.</p></div>
+  </div>
+
+  <div class="realworld-section">
+    <div class="rw-header">
+      <span class="rw-label">Layer Two — Real-World Connections</span>
+      <h2 class="rw-title">Where This Lives Beyond the Poem</h2>
+      <p class="rw-intro">An Excellent PRT doesn't just understand the poem — it understands what the poem understands about human behaviour. These connections elevate your personal reflection from anecdote to argument.</p>
+    </div>
+    <div class="rw-grid">
+      <div class="rw-card" onclick="toggleRW(this)">
+        <div class="rw-card-header"><span class="rw-icon">◈</span><div><span class="rw-tag">Social Media</span><p class="rw-card-title">The Curated Self</p></div><span class="rw-expand">+</span></div>
+        <div class="rw-card-body">
+          <p class="rw-summary">Instagram, TikTok, LinkedIn — every platform is a room being decorated.</p>
+          <div class="rw-detail"><p>The speaker arranges furniture and paints landscapes. You arrange photos and captions. The logic is identical: present an <em>arranged</em> version of yourself. The lemon tree in its china pot is a perfect image for the curated aesthetic — a simulation of rich, full life compressed into a square. The devil? That's the comparison, the anxiety, the self-doubt under every perfectly lit post. You hear him. You don't post him.</p></div>
+          <div class="rw-exam-tip"><strong>Use this in your PRT:</strong> Don't say "social media pressures us to conform." Argue: the act of curation is self-erasure — the more industrious and clever we become at performance, the further we shrink our authentic selves into decorative miniatures.</div>
+        </div>
+      </div>
+      <div class="rw-card" onclick="toggleRW(this)">
+        <div class="rw-card-header"><span class="rw-icon">◈</span><div><span class="rw-tag">Psychology — Jung</span><p class="rw-card-title">The Shadow Self</p></div><span class="rw-expand">+</span></div>
+        <div class="rw-card-body">
+          <p class="rw-summary">The devil under the piano has a clinical name: the Shadow.</p>
+          <div class="rw-detail"><p>Carl Jung argued every person has a Shadow — repressed parts of themselves that accumulate when denied. The Shadow doesn't disappear when ignored. It asserts itself in dreams, in outbursts, in the persistent sense that something is wrong. Atwood's devil is Jung's Shadow made literal: covered, heard, feeding on what the conscious self refuses. You can refuse to look at it. You cannot stop hearing it.</p></div>
+          <div class="rw-exam-tip"><strong>Use this in your PRT:</strong> What you repress doesn't vanish — it moves underground and persists. Use this to anchor your personal reflection. Think of something you pushed down. Did it stay there?</div>
+        </div>
+      </div>
+      <div class="rw-card" onclick="toggleRW(this)">
+        <div class="rw-card-header"><span class="rw-icon">◈</span><div><span class="rw-tag">Cultural Identity</span><p class="rw-card-title">Shrinking to Fit</p></div><span class="rw-expand">+</span></div>
+        <div class="rw-card-body">
+          <p class="rw-summary">The lemon tree belongs outside. Assimilation puts it in a china pot.</p>
+          <div class="rw-detail"><p>Cultural assimilation asks people to take a full, complex identity and make it small enough to be decorative rather than disruptive. Generations of immigrant families have anglicized their names — a direct parallel to "legs; <em>limbs</em> rather." The self-correction. The pre-emptive erasure. The attempt to blend with the decor. It never fully works. The tail sticks out. Accent, memory, tradition — something always remains. Not as failure, but as evidence that identity is not fully erasable.</p></div>
+          <div class="rw-exam-tip"><strong>Use this in your PRT:</strong> Shows the real stakes of Atwood's argument — it's not about interior decorating. It's about what societies demand of people who don't fit the dominant aesthetic.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</main>
+</div><!-- end study-page -->
+
+
+<!-- ════════════════ PLANNING GUIDE ════════════════ -->
+<!-- ════════════════ PLANNING GUIDE ════════════════ -->
+<div id="planning-page">
+
+<!-- ─── HERO ─── -->
+<div style="background:var(--ink);padding:60px 20px 44px;text-align:center;">
+  <div style="max-width:700px;margin:0 auto;">
+    <span style="display:inline-block;border:1px solid var(--gold);color:var(--gold);font-size:0.68rem;letter-spacing:0.22em;text-transform:uppercase;padding:5px 16px;margin-bottom:18px;">Planning Guide</span>
+    <h2 style="font-family:'Playfair Display',serif;font-size:clamp(1.8rem,4vw,2.6rem);font-style:italic;font-weight:400;color:var(--parchment);margin-bottom:14px;line-height:1.25;">Two Prompts. Two Complete Plans.</h2>
+    <p style="font-size:1rem;color:rgba(245,240,232,0.5);font-style:italic;line-height:1.65;">Each prompt gets its own independent document below — thesis options, evidence maps, paragraph blueprints, personal connection angles, voice guidance, and error traps. They are not variations of each other.</p>
+  </div>
+</div>
+
+<!-- ─── CONTEXT BAR ─── -->
+<div style="background:rgba(201,168,76,0.06);border-bottom:1px solid rgba(201,168,76,0.18);padding:14px 20px;">
+  <div style="max-width:1050px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px 28px;font-size:0.84rem;color:var(--faded);">
+    <span><strong style="color:var(--ink);">Date:</strong> Feb 23, 2026</span>
+    <span><strong style="color:var(--ink);">Platform:</strong> Vretta</span>
+    <span><strong style="color:var(--ink);">Time:</strong> 80 min</span>
+    <span><strong style="color:var(--ink);">Words:</strong> 600–1200</span>
+    <span><strong style="color:var(--ink);">Texts:</strong> Interior Decorator + Frames</span>
+    <span><strong style="color:var(--ink);">Form:</strong> Personal, creative, or analytical prose</span>
+  </div>
+</div>
+
+<!-- ─── JUMP LINKS ─── -->
+<div style="max-width:1050px;margin:0 auto;padding:24px 20px 0;display:flex;gap:2px;">
+  <button onclick="document.getElementById('pp1').scrollIntoView({behavior:'smooth'})"
+    style="flex:1;padding:13px 10px;background:#1a1208;border:none;color:rgba(245,240,232,0.6);font-family:'Crimson Pro',serif;font-size:0.82rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;"
+    onmouseover="this.style.color='#c9a84c'" onmouseout="this.style.color='rgba(245,240,232,0.6)'">
+    ↓ Prompt 1 — Self-Perception vs. Others' Perception
+  </button>
+  <button onclick="document.getElementById('pp2').scrollIntoView({behavior:'smooth'})"
+    style="flex:1;padding:13px 10px;background:#0e1a1a;border:none;color:rgba(245,240,232,0.6);font-family:'Crimson Pro',serif;font-size:0.82rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;"
+    onmouseover="this.style.color='#c9a84c'" onmouseout="this.style.color='rgba(245,240,232,0.6)'">
+    ↓ Prompt 2 — Doubts vs. Convictions
+  </button>
+</div>
+
+<div style="max-width:1050px;margin:0 auto;padding:0 20px 100px;">
+
+<!-- ═══════════════════════════════════════════════
+     PROMPT 1 — SELF-PERCEPTION VS. OTHERS' PERCEPTION
+═══════════════════════════════════════════════ -->
+<div id="pp1">
+
+  <!-- Header block -->
+  <div style="background:#1a1208;padding:32px 28px 26px;margin-top:32px;margin-bottom:2px;">
+    <span style="display:inline-block;border:1px solid var(--gold);color:var(--gold);font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;padding:4px 12px;margin-bottom:12px;">Prompt 1 of 2</span>
+    <h3 style="font-family:'Playfair Display',serif;font-size:clamp(1.3rem,2.5vw,1.9rem);font-style:italic;font-weight:400;color:var(--parchment);margin-bottom:8px;line-height:1.3;">Self-Perception vs. How Others Perceive You</h3>
+    <p style="font-family:'Playfair Display',serif;font-size:0.98rem;font-style:italic;color:rgba(245,240,232,0.58);line-height:1.65;max-width:800px;">"What do these texts suggest to you about the interplay between how individuals perceive themselves and how they are perceived by others?"</p>
+  </div>
+
+  <!-- What this prompt is asking -->
+  <div class="plan-block-full" style="margin-top:0;border-top:3px solid #1a1208;">
+    <p class="pb-label">What This Prompt Is Actually Asking</p>
+    <p class="pb-title" style="margin-bottom:10px;">Not just "conformity." The <em>gap</em> between the performer and the audience — and why the performer is always last to see it.</p>
+    <div class="pb-body">
+      <p>This prompt is about <strong>perception as a two-sided act.</strong> The speaker constructs a self-image with considerable skill and pride. The poem — and by extension, any outside observer — sees something different. Your essay must explore that gap: what the speaker believes she is projecting versus what is actually being read. The Excellent move is to argue that this gap is not accidental — it is the <em>inevitable product</em> of building an identity on performance rather than being. The more elaborate the performance, the more visible the thing it is hiding. The performer is always the last to see where it fails.</p>
+    </div>
+  </div>
+
+  <!-- Core tension + Thesis options -->
+  <div class="plan-grid">
+    <div class="plan-block">
+      <p class="pb-label">The Core Tension — Mapped to the Poem</p>
+      <p class="pb-title">Speaker's view vs. what the poem reveals</p>
+      <div class="pb-body">
+        <p><strong>Speaker's self-perception:</strong> "Industrious and clever." Prudent. Accomplished. A decorator of no small skill. She believes her performance is complete and convincing — she is the last person to doubt it.</p>
+        <p><strong>What the poem (and observers) perceive:</strong> The tail sticking out. The naked wood still there. The devil audible. The lemon tree that should be outside, miniaturised into a china pot indoors.</p>
+        <p><strong>The gap:</strong> The speaker cannot see what the reader sees immediately. The poem gives the outside observer privileged access to what she cannot locate about herself. That asymmetry <em>is</em> the argument.</p>
+      </div>
+    </div>
+    <div class="plan-block">
+      <p class="pb-label">Thesis Options — Pick One, Make It Yours</p>
+      <p class="pb-title">Three Excellent-level directions</p>
+      <div class="thesis-option">
+        <p class="to-label">Option A — The Gap (most direct)</p>
+        <p class="to-text">Atwood argues that self-perception built entirely on performance creates a gap the performer cannot see — perfectly legible to every outside observer, precisely because the more elaborate the performance, the more visible the thing it conceals.</p>
+      </div>
+      <div class="thesis-option">
+        <p class="to-label">Option B — The Blind Spot (most nuanced)</p>
+        <p class="to-text">The most convincing performance is the one you give yourself — Atwood reveals that the interplay between self-image and others' perception is not a negotiation between two views, but the slow exposure of a blind spot the individual refuses to locate.</p>
+      </div>
+      <div class="thesis-option">
+        <p class="to-label">Option C — The Decoration (most original)</p>
+        <p class="to-text">When individuals construct their self-image from what they produce rather than who they are, they create a portrait that reads, from the outside, not as accomplishment but as avoidance — the decorated room is always a record of what the decorator was afraid to become.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Evidence table -->
+  <div class="plan-block-full">
+    <p class="pb-label">Evidence Map — Every Quotation You Need + Exactly What to Do With Each</p>
+    <table class="ev-table">
+      <tr><th style="width:20%">Quotation</th><th style="width:22%">Speaker's self-perception</th><th style="width:22%">What others / the poem perceives</th><th>Your analytical move — say <em>this</em>, not that</th></tr>
+      <tr>
+        <td><span class="ev-quote">"industrious and clever"</span></td>
+        <td class="ev-move">Pride; a competent identity built on skilled output</td>
+        <td class="ev-move">Genuine skill entirely redirected into self-concealment — accomplishment as avoidance</td>
+        <td class="ev-move"><strong>The move:</strong> A self-image built on production rather than being requires constant performance to exist — it has no content outside the act. This is why the tail always sticks out: the performance needs an audience, and audiences read.</td>
+      </tr>
+      <tr>
+        <td><span class="ev-quote">"I execute in paint"</span></td>
+        <td class="ev-move">She is making something beautiful; she is an artist of her own life</td>
+        <td class="ev-move">"Execute" = carry out AND kill. The beautiful surfaces exist through an act of erasure.</td>
+        <td class="ev-move">Name both meanings explicitly. Don't say the word "could mean" both — argue that Atwood chose it because the self-image requires the death of the authentic self to function.</td>
+      </tr>
+      <tr>
+        <td><span class="ev-quote">"legs; limbs rather"</span></td>
+        <td class="ev-move">Behaving correctly; demonstrating appropriate self-governance</td>
+        <td class="ev-move">The correction itself is the most visible thing in the sentence — it spotlights the word it was meant to erase</td>
+        <td class="ev-move"><strong>Best single move in the poem for this prompt:</strong> The performance intended to hide the true word makes it momentarily, precisely visible. The gap between self-perception and others' perception is compressed into one em-dash.</td>
+      </tr>
+      <tr>
+        <td><span class="ev-quote">"miniature / Lemon tree in a small china garden"</span></td>
+        <td class="ev-move">Tasteful décor; evidence of refined domestic skill and good taste</td>
+        <td class="ev-move">A life where everything real and sharp has been shrunk to fit a container that cannot sustain actual growth</td>
+        <td class="ev-move">Unpack every word separately: <em>miniature</em> = reduced from full size; <em>china</em> = artificial, fragile, not real earth; <em>garden</em> = a simulation of natural growth, kept indoors where it cannot grow. Three words, three layers of distance from the real thing.</td>
+      </tr>
+      <tr>
+        <td><span class="ev-quote">"I cannot make him blend... his tail sticks out behind"</span></td>
+        <td class="ev-move">A failure; a frustrating problem she still can't solve. She doesn't understand why.</td>
+        <td class="ev-move">The performance is transparent. The most important truth in the room is the most obvious thing in the room.</td>
+        <td class="ev-move"><strong>Name the irony explicitly:</strong> She applies the same solution (decoration) to the problem that decoration itself created. This is the definition of a blind spot — trying harder at the thing that isn't working, convinced the problem is technique rather than approach.</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Blueprint + Personal connection -->
+  <div class="plan-grid">
+    <div class="plan-block">
+      <p class="pb-label">Paragraph Blueprint — Six Moves in Order</p>
+      <p class="pb-title">This is your essay's architecture</p>
+      <div class="struct-steps">
+        <div class="struct-step"><p class="ss-text"><strong>Hook — human observation first.</strong> Start with something true about the gap between self-image and how we are actually read by others. Do NOT begin with "In Margaret Atwood's poem." The poem arrives sentence two or three.</p></div>
+        <div class="struct-step"><p class="ss-text"><strong>Thesis paragraph.</strong> Introduce the poem and the speaker's self-perception. End the paragraph with your central claim — the gap, the blind spot, or the decoration as avoidance.</p></div>
+        <div class="struct-step"><p class="ss-text"><strong>Body 1 — The constructed self-image.</strong> "Industrious and clever" + "execute." How the speaker's identity is built entirely on output. What that costs. Name the double meaning in "execute" explicitly.</p></div>
+        <div class="struct-step"><p class="ss-text"><strong>Body 2 — What the outside sees.</strong> The self-correction. The tail. The tablecloth. The lemon tree. Name the irony of the blind spot explicitly — she believes it's flawless; it's transparent. This is your most analytical paragraph.</p></div>
+        <div class="struct-step"><p class="ss-text"><strong>Personal connection — specific, not generic.</strong> A moment when you discovered the gap between how you thought you were perceived and how you actually were. Use the poem's language deliberately to describe it. Advance the argument.</p></div>
+        <div class="struct-step"><p class="ss-text"><strong>Conclusion — deepen, don't summarize.</strong> The poem denies resolution: the tail stays out, no recognition, no liberation. What does permanent exposure of the gap tell us about the interplay? End with an image or insight, not a restatement.</p></div>
+      </div>
+    </div>
+    <div class="plan-block">
+      <p class="pb-label">Personal Connection Angles — Six Specific Options</p>
+      <p class="pb-title">Specificity is what earns Excellent. Pick the most genuinely yours.</p>
+      <ul class="connect-list">
+        <li>A time you built a careful version of yourself for a new environment — new school, team, job — and later discovered it was legible as performance to everyone watching except you</li>
+        <li>A moment when someone saw through an act before you knew you were putting one on, and the sudden visibility felt disorienting rather than exposing</li>
+        <li>The gap between how you present yourself online and how you actually feel — and the specific moment those two collided</li>
+        <li>Watching someone you know be "industrious and clever" at an image you can see through entirely from the outside — and what that teaches you about your own gap</li>
+        <li>A self-correction (editing yourself mid-sentence, mid-action) that was itself more visible than what you were editing out</li>
+        <li>A version of yourself you maintained for months — a decorated room — and the specific moment you became aware others had been reading the tail all along</li>
+      </ul>
+      <div style="margin-top:14px;padding:12px 14px;background:rgba(201,168,76,0.07);border-left:2px solid var(--gold);font-size:0.86rem;line-height:1.65;color:#3a3028;">
+        <strong style="display:block;font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);margin-bottom:5px;">The Excellent Standard for Personal Connection on This Prompt</strong>
+        Your personal connection must <em>advance the argument</em>, not illustrate it. Don't say "I also felt pressure to perform." Show how your specific experience demonstrates the same gap Atwood maps — then name it using the essay's terms. Echo the poem's language deliberately.
+      </div>
+    </div>
+  </div>
+
+  <!-- Voice guidance -->
+  <div class="plan-block-full">
+    <p class="pb-label">Voice &amp; Tone — What Excellent Sounds Like for This Prompt</p>
+    <div class="pb-body" style="columns:2;column-gap:32px;">
+      <p><strong>Confident and slightly ironic.</strong> You are writing about performance — your tone should not itself feel like a performance. Write as someone who has thought hard about this, not as someone being careful. Atwood is not careful. She is precise.</p>
+      <p><strong>Analytical before personal.</strong> Make your literary claims first, with precision. Then let the personal connection arrive as confirmation. Never let the personal material come before the analytical argument is established.</p>
+      <p><strong>Short sentences at key moments.</strong> "The tail sticks out." "The naked wood is still there." Atwood uses compression for emphasis. A short declarative sentence after a complex analytical observation signals you know exactly what you're arguing.</p>
+      <p><strong>Name what you're seeing, don't describe it.</strong> Don't write "this shows the speaker is hiding herself." Write "this is the definition of a blind spot" or "this is the moment the gap becomes structural." Naming what you observe demonstrates intelligence. Describing it demonstrates comprehension. That gap is the gap between Excellent and Proficient.</p>
+    </div>
+  </div>
+
+  <!-- Error traps -->
+  <div class="avoid-box">
+    <p class="ab-label">Error Traps — What Drops You from Excellent to Proficient on Prompt 1</p>
+    <div class="avoid-row">
+      <span class="avoid-x">✗</span>
+      <span class="avoid-bad" style="flex:1">"Society pressures individuals to conform, causing a gap between who they are and who they pretend to be."</span>
+      <span style="margin:0 10px;color:var(--faded);flex-shrink:0">→</span>
+      <span class="avoid-check">✓</span>
+      <span class="avoid-good" style="flex:1">Argue specifically: the gap is invisible to the performer and visible to everyone else. The danger isn't social pressure — it's the moment you become so skilled at the performance that you can no longer locate the gap yourself.</span>
+    </div>
+    <div class="avoid-row">
+      <span class="avoid-x">✗</span>
+      <span class="avoid-bad" style="flex:1">"The piano legs symbolize the speaker hiding herself from society."</span>
+      <span style="margin:0 10px;color:var(--faded);flex-shrink:0">→</span>
+      <span class="avoid-check">✓</span>
+      <span class="avoid-good" style="flex:1">"Legs; <em>limbs</em> rather" — the correction enacts the gap in real time. The speaker perceives herself as being appropriate. The poem reveals: the edit itself is the most visible thing in the sentence.</span>
+    </div>
+    <div class="avoid-row">
+      <span class="avoid-x">✗</span>
+      <span class="avoid-bad" style="flex:1">Quoting "miniature lemon tree in a small china garden" and moving on without analysis.</span>
+      <span style="margin:0 10px;color:var(--faded);flex-shrink:0">→</span>
+      <span class="avoid-check">✓</span>
+      <span class="avoid-good" style="flex:1">Unpack each word: <em>miniature</em> = reduced from full size. <em>china</em> = artificial, fragile. <em>garden</em> = a simulation of growth kept indoors where nothing actually grows. Three words, three layers. This is what precise support looks like.</span>
+    </div>
+    <div class="avoid-row">
+      <span class="avoid-x">✗</span>
+      <span class="avoid-bad" style="flex:1">"I once felt peer pressure to act differently than I normally would, which made me think about how others see me."</span>
+      <span style="margin:0 10px;color:var(--faded);flex-shrink:0">→</span>
+      <span class="avoid-check">✓</span>
+      <span class="avoid-good" style="flex:1">Name the environment. Name what you were concealing. Name the specific moment the gap was exposed and what you understood when you saw it. Generic experience is Satisfactory. Specific, analyzed experience with the poem's language woven in is Excellent.</span>
+    </div>
+  </div>
+
+</div><!-- end pp1 -->
+
+<!-- DIVIDER between plans -->
+<div style="margin:52px 0;text-align:center;opacity:0.35;font-size:1.1rem;letter-spacing:0.5em;color:var(--gold);">— ◈ —</div>
+
+<!-- ═══════════════════════════════════════════════
+     PROMPT 2 — DOUBTS VS. CONVICTIONS
+═══════════════════════════════════════════════ -->
+<div id="pp2">
+
+  <!-- Header block -->
+  <div style="background:#0e1a1a;padding:32px 28px 26px;margin-bottom:2px;">
+    <span style="display:inline-block;border:1px solid var(--gold);color:var(--gold);font-size:0.65rem;letter-spacing:0.2em;text-transform:uppercase;padding:4px 12px;margin-bottom:12px;">Prompt 2 of 2</span>
+    <h3 style="font-family:'Playfair Display',serif;font-size:clamp(1.3rem,2.5vw,1.9rem);font-style:italic;font-weight:400;color:var(--parchment);margin-bottom:8px;line-height:1.3;">Doubts vs. Convictions</h3>
+    <p style="font-family:'Playfair Display',serif;font-size:0.98rem;font-style:italic;color:rgba(245,240,232,0.58);line-height:1.65;max-width:800px;">"What do these texts suggest to you about the tension between an individual's doubts and convictions?"</p>
+  </div>
+
+  <!-- What this prompt is asking -->
+  <div class="plan-block-full" style="margin-top:0;border-top:3px solid #0e1a1a;">
+    <p class="pb-label">What This Prompt Is Actually Asking</p>
+    <p class="pb-title" style="margin-bottom:10px;">Not "doubt is hard to overcome." The <em>structural relationship</em> between doubt and conviction — and why it never resolves.</p>
+    <div class="pb-body">
+      <p>Most students write this as though doubt and conviction are opponents in a battle one side eventually wins. That earns Satisfactory. The Excellent move is to argue they are not opponents — <strong>conviction is very often doubt's most elaborate response.</strong> The speaker's decorated life is the precise shape of everything she is not willing to believe about herself. The doubt was there first. The conviction was built to manage it. That reframe changes the entire essay: you are no longer writing about certainty versus uncertainty. You are writing about a person whose certainty <em>is</em> the evidence of the doubt she will not name.</p>
+    </div>
+  </div>
+
+  <!-- Core tension + Thesis options -->
+  <div class="plan-grid">
+    <div class="plan-block">
+      <p class="pb-label">The Core Tension — Mapped to the Poem</p>
+      <p class="pb-title">Where conviction lives. Where doubt lives. Why neither wins.</p>
+      <div class="pb-body">
+        <p><strong>The conviction:</strong> "It is prudent to thus restrain one's eden / Indoors." Not tentative. Not defensive. Stated as settled fact — the vocabulary of a person who has made a final decision and named it wisdom. The conviction is vocal, structurally dominant, and expensive to maintain.</p>
+        <p><strong>The doubt:</strong> The devil. Not announced. Not argued. Simply present — installed under the piano, under the tablecloth, eating lemon rinds. The doubt does not need the conviction to acknowledge it in order to exist. It exists independently, in the dark, feeding on what the conviction refused.</p>
+        <p><strong>The argument:</strong> They do not resolve. They cohabit permanently. The poem ends with both still in place — conviction intact, tail still out. This is Atwood's most honest claim about how doubt and conviction actually function in a human life.</p>
+      </div>
+    </div>
+    <div class="plan-block">
+      <p class="pb-label">Thesis Options — Pick One, Make It Yours</p>
+      <p class="pb-title">The reframe is the thesis. All three are Excellent.</p>
+      <div class="thesis-option">
+        <p class="to-label">Option A — The Architecture Argument (most original)</p>
+        <p class="to-text">Atwood argues that conviction is not the absence of doubt but doubt's most elaborate response — the speaker's carefully decorated life is the precise shape of everything she is not willing to believe about herself.</p>
+      </div>
+      <div class="thesis-option">
+        <p class="to-label">Option B — The Coexistence Argument (clearest to execute)</p>
+        <p class="to-text">The poem suggests that our deepest convictions are often the structures we build to manage doubt — and that the doubt, like the devil under the piano, persists regardless, feeding in the dark on everything the conviction has decided not to face.</p>
+      </div>
+      <div class="thesis-option">
+        <p class="to-label">Option C — The Prudence Argument (most specific to the text)</p>
+        <p class="to-text">The most dangerous form of doubt is the kind the individual has renamed wisdom — Atwood's "prudent" reveals the moment uncertainty about one's authentic life hardens into a conviction that suppression is correct, making the doubt permanent rather than resolving it.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Evidence table -->
+  <div class="plan-block-full">
+    <p class="pb-label">Evidence Map — Every Quotation You Need + Exactly What to Do With Each</p>
+    <table class="ev-table">
+      <tr><th style="width:20%">Quotation</th><th style="width:22%">The Conviction</th><th style="width:22%">The Doubt</th><th>Your analytical move — say <em>this</em>, not that</th></tr>
+      <tr>
+        <td><span class="ev-quote">"outworn Victorian art"</span></td>
+        <td class="ev-move">She practises the tradition without questioning it — conviction as inherited habit, as repetition rather than examination</td>
+        <td class="ev-move">"Outworn" is Atwood's word, not the speaker's. The poem's doubt about the tradition is built into the opening adjective, invisible to the person performing the conviction</td>
+        <td class="ev-move">Name the gap between the speaker's word and Atwood's word. The speaker calls it art. Atwood calls it outworn. That single adjective places the reader's doubt outside the speaker's conviction from line one.</td>
+      </tr>
+      <tr>
+        <td><span class="ev-quote">"It is prudent to thus restrain one's eden"</span></td>
+        <td class="ev-move">The conviction at its most explicit: suppression = wisdom. Declared, not argued.</td>
+        <td class="ev-move">"Eden" = paradise, authentic self. The speaker herself chose the word. She knows what she is restraining — the doubt lives inside her own diction.</td>
+        <td class="ev-move"><strong>The central move for this prompt:</strong> "Prudent" is the conviction's disguise. The speaker has converted her doubt about the decorated life's cost into a conviction that it is the correct choice. Naming doubt as wisdom does not resolve it — it buries it, and gives it a tablecloth.</td>
+      </tr>
+      <tr>
+        <td><span class="ev-quote">"I never eat my bitter lemons"</span></td>
+        <td class="ev-move">The conviction requires active, repeated refusal. "Never" marks a standing daily decision.</td>
+        <td class="ev-move">The lemons are right there — on the table, accessible, named. "Never" implies repeated opportunity and repeated choice — which means the doubt presents itself constantly and is refused constantly.</td>
+        <td class="ev-move">The conviction is not passive peace — it is effortful, daily maintenance. Every day she doesn't eat the lemons is a day she actively manages the doubt. This is what conviction built on suppression actually costs: not certainty, but rehearsed refusal.</td>
+      </tr>
+      <tr>
+        <td><span class="ev-quote">"Except the devil... / fringed purple tablecloth... / I hear him sucking lemon rinds."</span></td>
+        <td class="ev-move">"Everything remains in its own spot" — conviction's most complete claim, stated immediately before it collapses</td>
+        <td class="ev-move">The doubt exists independently. It doesn't need the conviction to acknowledge it. It eats the lemons the conviction refuses. It is audible. And the tablecloth is <em>ornate</em> — even suppression is decorated.</td>
+        <td class="ev-move"><strong>Three separate moves, each worth a sentence:</strong> (1) "Except" — one word collapses conviction's claim. (2) "Fringed purple" — the conviction governs even its own suppression; it cannot stop performing. (3) "I <em>hear</em> him" — you can refuse to look. You cannot stop hearing.</td>
+      </tr>
+      <tr>
+        <td><span class="ev-quote">"his tail sticks out behind"</span></td>
+        <td class="ev-move">The conviction persists — she hasn't surrendered the project. She's still applying roses.</td>
+        <td class="ev-move">The doubt persists too. No roses, no tablecloth, no quantity of decoration can fully contain it. The tail is permanent.</td>
+        <td class="ev-move"><strong>The poem's most important structural choice:</strong> It ends in permanent cohabitation — not conviction defeating doubt, not doubt liberating the speaker. Name this refusal of resolution and explain what it reveals: the tension is not a problem awaiting a solution. It is a condition.</td>
+      </tr>
+    </table>
+  </div>
+
+  <!-- Blueprint + Personal connection -->
+  <div class="plan-grid">
+    <div class="plan-block">
+      <p class="pb-label">Paragraph Blueprint — Six Moves in Order</p>
+      <p class="pb-title">This is your essay's architecture</p>
+      <div class="struct-steps">
+        <div class="struct-step"><p class="ss-text"><strong>Hook — the reframe first.</strong> Start with the idea that conviction is not the absence of doubt — it is doubt's most elaborate response. Two sentences. The poem comes after. Don't open with Atwood.</p></div>
+        <div class="struct-step"><p class="ss-text"><strong>Thesis paragraph.</strong> Introduce the poem. Map the conviction (declared prudence) against the doubt (devil, unbeaten lemons). State your argument: they coexist permanently; the conviction was built to manage doubt, not resolve it.</p></div>
+        <div class="struct-step"><p class="ss-text"><strong>Body 1 — The conviction.</strong> "Prudent." How it requires active daily effort ("never eat"). Why "prudent" is the conviction's disguise for doubt renamed as wisdom. Argue the conviction is effortful, not peaceful.</p></div>
+        <div class="struct-step"><p class="ss-text"><strong>Body 2 — The doubt.</strong> The devil, "except," "I hear him," the fringed tablecloth. How the doubt persists independently. Three separate analytical moves for the stanza 3 evidence.</p></div>
+        <div class="struct-step"><p class="ss-text"><strong>Personal connection — show tension, not resolution.</strong> A specific experience of holding a conviction while doubt kept asserting itself. The Excellent move: do NOT resolve it. Show both still in the room at the end. Mirror the poem's refusal.</p></div>
+        <div class="struct-step"><p class="ss-text"><strong>Conclusion — permanent cohabitation.</strong> The tail still out. Atwood denies resolution. What does it mean that the tension doesn't end? End with a poem image, not a thesis restatement.</p></div>
+      </div>
+    </div>
+    <div class="plan-block">
+      <p class="pb-label">Personal Connection Angles — Six Specific Options</p>
+      <p class="pb-title">Do NOT resolve the tension. That's the entire point.</p>
+      <ul class="connect-list">
+        <li>A decision made with total conviction — a path chosen, a future planned — while a doubt kept surfacing at night, eating your lemon rinds, persisting without your permission</li>
+        <li>A belief held long enough to harden into identity — and the specific moment the doubt beneath it became too loud to decorate over</li>
+        <li>A commitment (school path, relationship, activity) you stayed in out of conviction while the doubt underneath grew — whether you eventually ate the lemons or kept the tablecloth</li>
+        <li>Watching someone else's conviction from the outside and hearing their doubt clearly — while they remained certain their arrangement was complete</li>
+        <li>A time when naming the doubt out loud — actually saying it — changed its relationship to the conviction. Not resolved it. Just changed it.</li>
+        <li>A conviction inherited from family or culture that you practised without questioning — and the specific moment the doubt that had been under the piano became audible enough to demand a response</li>
+      </ul>
+      <div style="margin-top:14px;padding:12px 14px;background:rgba(201,168,76,0.07);border-left:2px solid var(--gold);font-size:0.86rem;line-height:1.65;color:#3a3028;">
+        <strong style="display:block;font-size:0.68rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);margin-bottom:5px;">The Excellent Standard for Personal Connection on This Prompt</strong>
+        Unlike Prompt 1, your personal connection must show the tension <em>without resolving it.</em> "I overcame the doubt" = Proficient. Both the doubt and the conviction still in the room at the end, the tail still out, you still hearing the lemon rinds = Excellent. It's harder to write. It's more honest. It earns the grade.
+      </div>
+    </div>
+  </div>
+
+  <!-- Voice guidance -->
+  <div class="plan-block-full">
+    <p class="pb-label">Voice &amp; Tone — What Excellent Sounds Like for This Prompt</p>
+    <div class="pb-body" style="columns:2;column-gap:32px;">
+      <p><strong>Declarative and paradoxical.</strong> Your essay's central idea is a reframe. Your voice should sound like someone who has sat with it long enough to state it with authority. Not tentative. Not hedged. Atwood isn't hedged. Neither should you be.</p>
+      <p><strong>Use fragments strategically.</strong> "The conviction is not passive. It is effortful." Two short sentences where one was expected. This is stylistic precision. Use it at key analytical moments — not everywhere, or it loses force.</p>
+      <p><strong>Track one word through the whole essay.</strong> "Prudent" is your word for this prompt. Name it in the thesis. Analyze it in Body 1. Echo it in the personal connection ("I called it prudence"). Return to it in the conclusion. This creates the unifying effect the Presentation rubric rewards.</p>
+      <p><strong>Give the doubt dignity.</strong> The Excellent insight is that the doubt is not the enemy — it is the authentic self that refused to agree. Writing about it as just a "negative emotion" misses the argument. Write about it as information. As the part of you that was right. As the lemon rind the conviction wouldn't touch.</p>
+    </div>
+  </div>
+
+  <!-- Error traps -->
+  <div class="avoid-box">
+    <p class="ab-label">Error Traps — What Drops You from Excellent to Proficient on Prompt 2</p>
+    <div class="avoid-row">
+      <span class="avoid-x">✗</span>
+      <span class="avoid-bad" style="flex:1">"The speaker has doubts but her conviction that her life is prudent keeps her going."</span>
+      <span style="margin:0 10px;color:var(--faded);flex-shrink:0">→</span>
+      <span class="avoid-check">✓</span>
+      <span class="avoid-good" style="flex:1">The conviction was never a resolution of doubt — it is the structure built to manage it. "Prudent" is not peace; it is the name she gave her refusal. Name this distinction or you're describing the poem, not analyzing it.</span>
+    </div>
+    <div class="avoid-row">
+      <span class="avoid-x">✗</span>
+      <span class="avoid-bad" style="flex:1">"The devil represents the speaker's doubts about whether society's standards are correct."</span>
+      <span style="margin:0 10px;color:var(--faded);flex-shrink:0">→</span>
+      <span class="avoid-check">✓</span>
+      <span class="avoid-good" style="flex:1">The devil is not doubt about society — he is the authentic self, the part that doubts whether the conviction's cost is worth it. He eats her lemons. He wants the sharp, real experience she refuses. That is existential doubt, not social critique. Precision matters.</span>
+    </div>
+    <div class="avoid-row">
+      <span class="avoid-x">✗</span>
+      <span class="avoid-bad" style="flex:1">"I eventually overcame my doubt and felt more confident in my decision. This shows conviction can win."</span>
+      <span style="margin:0 10px;color:var(--faded);flex-shrink:0">→</span>
+      <span class="avoid-check">✓</span>
+      <span class="avoid-good" style="flex:1">Atwood denies resolution — the tail stays out. Your personal connection must mirror that complexity. Show both the conviction and the doubt still in the room at the end. Discomfort is more honest and more convincing than a tidy arc.</span>
+    </div>
+    <div class="avoid-row">
+      <span class="avoid-x">✗</span>
+      <span class="avoid-bad" style="flex:1">Writing "I hear him sucking lemon rinds means she can hear her doubt" and stopping there.</span>
+      <span style="margin:0 10px;color:var(--faded);flex-shrink:0">→</span>
+      <span class="avoid-check">✓</span>
+      <span class="avoid-good" style="flex:1">The key word is <em>hear</em>, not see. You can refuse to <em>look</em> at what you suppressed. You cannot stop <em>hearing</em> it. That gap — between the voluntary and the involuntary — is the line's entire argument. If you don't make that distinction, you've missed it.</span>
+    </div>
+  </div>
+
+</div><!-- end pp2 -->
+
+</div><!-- end plan-body -->
+</div><!-- end planning-page -->
+<div id="essay1-page">
+<div class="essay-hero p1">
+  <div class="essay-hero-inner">
+    <span class="essay-badge">Exemplar Essay — Prompt 1</span>
+    <p class="essay-prompt-label">The Prompt</p>
+    <p class="essay-prompt-text">"What do these texts suggest to you about the interplay between how individuals perceive themselves and how they are perceived by others?"</p>
+    <h2 class="essay-title">The Decorated Gap</h2>
+    <div class="essay-meta-row">
+      <span class="essay-pill">PRT — Analytical Prose</span>
+      <span class="essay-pill">~900 words</span>
+      <span class="essay-pill grade">Grade: Excellent (E)</span>
+    </div>
+    <p class="essay-note">Click the gold numbered circles to see exactly why each paragraph earns Excellent — mapped to rubric criteria.</p>
+  </div>
+</div>
+
+<div class="essay-layout">
+  <aside>
+    <div class="essay-sidebar-sticky">
+      <p class="esb-label">Rubric Scores</p>
+      <div class="rubric-card">
+        <div class="rc-header">Ideas &amp; Impressions</div>
+        <div class="rc-grade">E — Excellent</div>
+        <ul class="rc-list">
+          <li><span class="rc-check">✓</span> Exploration is insightful</li>
+          <li><span class="rc-check">✓</span> Ideas are confident &amp; discerning</li>
+          <li><span class="rc-check">✓</span> Support is precise &amp; apt</li>
+          <li><span class="rc-check">✓</span> Personal connection advances the argument</li>
+        </ul>
+      </div>
+      <div class="rubric-card">
+        <div class="rc-header">Presentation</div>
+        <div class="rc-grade">E — Excellent</div>
+        <ul class="rc-list">
+          <li><span class="rc-check">✓</span> Voice is convincing</li>
+          <li><span class="rc-check">✓</span> Stylistic choices are precise</li>
+          <li><span class="rc-check">✓</span> Tone is adept throughout</li>
+          <li><span class="rc-check">✓</span> Unifying effect skillfully developed</li>
+        </ul>
+      </div>
+      <div class="esb-note"><strong>E vs. Pf in one sentence:</strong><br><br>A Proficient essay describes what the text does.<br><br>An Excellent essay argues what the text reveals about human behaviour — and proves it with precise, dissected evidence.</div>
+    </div>
+  </aside>
+
+  <article class="essay-article" id="essay1-article">
+    <div class="ea-para" data-note="OPENING HOOK — Does not begin with the poet's name. Opens with a sharp, original observation ('The most convincing performance is the one you give yourself') that immediately frames the essay's central insight. This is a convincing voice established in the first sentence. The tone is confident, slightly ironic — matching Atwood's own register.">
+      <span class="ea-marker" onclick="toggleAnnotation(this,'p1')">①</span>
+      <p>The most convincing performance is the one you give yourself. Other people's deceptions are always visible from the outside — the rehearsed laugh, the too-quick agreement, the tablecloth that doesn't quite cover the tail. Your own are seamless, interior, and largely waterproof.</p>
+    </div>
+    <div class="ea-para" data-note="THESIS PARAGRAPH — Argues something harder and more specific than 'society pressures conformity.' The claim is: the performer is always the last to see where the performance fails. This is a discerning, confident idea. Notice it introduces the word 'execute' with its double meaning immediately — a stylistic choice that shows command of the text before the analysis paragraphs begin.">
+      <span class="ea-marker" onclick="toggleAnnotation(this,'p1')">②</span>
+      <p>In Margaret Atwood's <em>"The Interior Decorator,"</em> the speaker has constructed a self-image of considerable precision: she is "industrious and clever," a woman of tasteful arrangements, a decorator of no small skill. This is how she sees herself. But the poem does not share her assessment. The poem sees the devil under the piano, the tail that will not stay hidden, the naked wood persisting beneath all those wool roses. Atwood maps the specific territory between self-perception and how one is perceived by others — and her central argument is not that others see us incorrectly, but that the performer is always the last to understand where the performance fails.</p>
+    </div>
+    <div class="ea-para" data-note="FIRST BODY — PRECISE TEXTUAL ANALYSIS. 'Execute' is identified as a double-meaning word and the analysis names exactly what both meanings do. The self-image built on output rather than being is an original, discerning observation — not in the poem, but true of the poem. This is what 'precise support that aptly reinforces ideas' looks like: short quote, named technique (diction), specific analysis of effect.">
+      <span class="ea-marker" onclick="toggleAnnotation(this,'p1')">③</span>
+      <p>The speaker's self-perception is built entirely on output. She measures herself by what she produces: the painted landscapes, the arranged vistas, the miniature lemon tree in its small china garden. A self-image grounded in production rather than being is one that requires constant maintenance — it only exists when it is being performed. The word <em>execute</em> crystallizes this. She "execute[s] in paint / Landscapes on doorpanels and screens." To execute is to carry out; it is also to kill. The self Atwood's speaker perceives herself to be — skilled, industrious, productive — is simultaneously the instrument of erasure. She kills authentic expression in the act of making beautiful surfaces, and calls the result her identity.</p>
+    </div>
+    <div class="ea-para" data-note="SECOND BODY — The 'legs; limbs rather' correction is identified as the key mechanism of the gap. The analysis goes beyond simply noting self-censorship — it argues that the correction itself is MORE visible than the original word. This is the kind of discerning, original claim that earns Excellent. The final two sentences ('Anyone who has softened an opinion...') begin the move toward the universal/personal.">
+      <span class="ea-marker" onclick="toggleAnnotation(this,'p1')">④</span>
+      <p>Against this self-image, the poem places what everyone else can see. The opening self-correction is the most revealing moment in the poem: "piano legs; <em>limbs</em> rather." The speaker catches the word "legs" and replaces it with the acceptable Victorian alternative, policing her own language before any audience can object. She perceives herself as behaving correctly. An observer watching this correction sees the self-censorship itself — the pause, the substitution, the brief illumination of the thing being hidden. The performance intended to erase the true word makes it momentarily, precisely visible. And then there is the tail. "I cannot make him blend with my decor / Even with roses." The speaker believes her project is complete. The reader sees a woman whose most important truth is the most obvious thing in the room — covered by an ornate tablecloth, audibly present, permanent. Anyone who has softened an opinion mid-sentence, or replaced a genuine reaction with a more appropriate one, has performed this correction. The gap between who we believe we are presenting and what we are actually being seen as is, more often than not, perfectly legible to everyone in the room except ourselves.</p>
+    </div>
+    <div class="ea-para" data-note="PERSONAL CONNECTION — This is what Excellent personal connection looks like. It is specific ('first year of a new school') not generic ('once I felt pressure'). It mirrors Atwood's exact language ('industry and cleverness') — this echo is not accidental; it creates the unifying effect. Critically: the connection advances the argument. The phrase 'reading the tail the entire time' integrates the poem's imagery into lived experience and deepens the claim that the performer is always last to see the gap.">
+      <span class="ea-marker" onclick="toggleAnnotation(this,'p1')">⑤</span>
+      <p>I know this gap. In the first year of a new school — new city, new classroom, new audience — I built a version of myself with considerable industry and cleverness. I chose what to reveal, how to speak, which opinions to offer and to whom. I genuinely believed the construction was invisible, because from the inside it felt like simply being careful. It was not until much later that I understood that the people around me had been reading the tail the entire time — the laugh slightly too quick, the agreement slightly too ready, the careful absence of anything inconvenient. The gap between who I believed I was presenting and what I was actually being seen as was not enormous. It was simply, consistently, visible to everyone except me.</p>
+    </div>
+    <div class="ea-para" data-note="THIRD BODY — The lemon tree symbol is unpacked word by word: 'miniature,' 'china,' 'garden.' This is precise textual support — each word is analyzed separately. The final sentence ('It suggests a person who was frightened of what a real lemon tree might grow into') is an original, discerning claim that goes beyond the poem's surface. This is the mark of an Excellent response: genuine interpretive insight, stated with conviction.">
+      <span class="ea-marker" onclick="toggleAnnotation(this,'p1')">⑥</span>
+      <p>The poem's central symbol makes the gap architectural. A lemon tree belongs outside — rooted in actual earth, growing toward light, producing fruit that is sharp and alive. The speaker's stands in <em>"a small china garden"</em>: miniaturized, in a container of artificial material, kept indoors where it cannot grow. This is how others perceive the speaker's self-image even when she cannot: not as a life of accomplished arrangement, but as a life where everything real has been reduced to fit inside a decorative pot. The lemon tree does not suggest a person who prefers order. It suggests a person who was frightened of what a real lemon tree might grow into. The decorated room, read from the outside, is always a record of what the decorator was afraid to become.</p>
+    </div>
+    <div class="ea-para" data-note="CONCLUSION — Does not summarize. Deepens. Introduces an observation not stated in the intro: the poem denies resolution entirely — the tail stays out, no liberation, no recognition. This is a discerning reading that most students miss. Pointing out what the poem does NOT do and explaining why that matters is a mark of genuine literary intelligence. The final sentence ties the poem's images into a unified concluding claim.">
+      <span class="ea-marker" onclick="toggleAnnotation(this,'p1')">⑦</span>
+      <p>What makes Atwood's poem devastating rather than merely ironic is that the speaker never discovers the gap. The poem ends with the tail still out, the roses still failing, the devil still audible beneath the piano. There is no liberation, no recognition, no moment in which the speaker steps outside and plants the lemon tree in actual earth. The interplay between self-perception and others' perception, Atwood suggests, is not a negotiation between two views that might eventually converge. It is the permanent condition of a person who has chosen the decorated room over the difficult, honest experience of being seen as they actually are — a room that others read, with perfect clarity, as a portrait of everything the decorator was not willing to become.</p>
+    </div>
+    <div class="annotation-popup" id="popup-p1">
+      <button class="ap-close" onclick="closeAnnotation('p1')">✕</button>
+      <p class="ap-text" id="popup-p1-text"></p>
+    </div>
+  </article>
+</div>
+
+<div class="steal-section">
+  <p class="steal-label">What This Essay Does That You Should Steal</p>
+  <div class="steal-grid">
+    <div class="steal-card"><span class="steal-num">01</span><p class="steal-title">Opens with the idea, not the poet</p><p class="steal-desc">"The most convincing performance is the one you give yourself." The poem is introduced in sentence three. The marker is already engaged before the text is mentioned.</p></div>
+    <div class="steal-card"><span class="steal-num">02</span><p class="steal-title">Names the double meaning in "execute"</p><p class="steal-desc">To carry out + to kill. One word, two meanings, one analytical move that shows command of diction. This is precise support.</p></div>
+    <div class="steal-card"><span class="steal-num">03</span><p class="steal-title">Argues the correction is more visible than what it hides</p><p class="steal-desc">"The performance intended to erase the true word makes it momentarily, precisely visible." This is an original claim about how the mechanism works — not in the poem, but true of the poem.</p></div>
+    <div class="steal-card"><span class="steal-num">04</span><p class="steal-title">Personal connection echoes the poem's language</p><p class="steal-desc">"industry and cleverness," "reading the tail" — mirroring Atwood's words in the personal section creates the unifying effect the rubric demands.</p></div>
+    <div class="steal-card"><span class="steal-num">05</span><p class="steal-title">Unpacks the symbol word by word</p><p class="steal-desc">Miniature. China. Garden. Each analyzed separately. Most students quote the lemon tree and move on. Excellent students dissect it.</p></div>
+    <div class="steal-card"><span class="steal-num">06</span><p class="steal-title">Concludes by naming what the poem doesn't do</p><p class="steal-desc">Pointing out that there's no liberation, no recognition, no resolution — and explaining why that denial matters — is more sophisticated than any summary could be.</p></div>
+  </div>
+</div>
+</div><!-- end essay1-page -->
+
+
+<!-- ════════════════ ESSAY 2 ════════════════ -->
+<div id="essay2-page">
+<div class="essay-hero p2">
+  <div class="essay-hero-inner">
+    <span class="essay-badge">Exemplar Essay — Prompt 2</span>
+    <p class="essay-prompt-label">The Prompt</p>
+    <p class="essay-prompt-text">"What do these texts suggest to you about the tension between an individual's doubts and convictions?"</p>
+    <h2 class="essay-title">The Architecture of Doubt</h2>
+    <div class="essay-meta-row">
+      <span class="essay-pill">PRT — Analytical Prose</span>
+      <span class="essay-pill">~950 words</span>
+      <span class="essay-pill grade">Grade: Excellent (E)</span>
+    </div>
+    <p class="essay-note">Click the gold numbered circles to see exactly why each paragraph earns Excellent — mapped to rubric criteria.</p>
+  </div>
+</div>
+
+<div class="essay-layout">
+  <aside>
+    <div class="essay-sidebar-sticky">
+      <p class="esb-label">Rubric Scores</p>
+      <div class="rubric-card">
+        <div class="rc-header">Ideas &amp; Impressions</div>
+        <div class="rc-grade">E — Excellent</div>
+        <ul class="rc-list">
+          <li><span class="rc-check">✓</span> Exploration is insightful</li>
+          <li><span class="rc-check">✓</span> Ideas are confident &amp; discerning</li>
+          <li><span class="rc-check">✓</span> Support is precise &amp; apt</li>
+          <li><span class="rc-check">✓</span> Personal connection advances the argument</li>
+        </ul>
+      </div>
+      <div class="rubric-card">
+        <div class="rc-header">Presentation</div>
+        <div class="rc-grade">E — Excellent</div>
+        <ul class="rc-list">
+          <li><span class="rc-check">✓</span> Voice is convincing</li>
+          <li><span class="rc-check">✓</span> Stylistic choices are precise</li>
+          <li><span class="rc-check">✓</span> Tone is adept throughout</li>
+          <li><span class="rc-check">✓</span> Unifying effect skillfully developed</li>
+        </ul>
+      </div>
+      <div class="esb-note"><strong>The key move this essay makes:</strong><br><br>It argues conviction is not the opposite of doubt — it is doubt's response. That reframe is what makes the thesis discerning rather than obvious.</div>
+    </div>
+  </aside>
+
+  <article class="essay-article" id="essay2-article">
+    <div class="ea-para" data-note="OPENING — Two sentences. Confident, declarative, slightly paradoxical ('conviction is not the absence of doubt — it is doubt's most elaborate response'). This reframe immediately signals an Excellent-level thinker. It does not introduce the text — it introduces the idea. The voice is established before the poem is mentioned.">
+      <span class="ea-marker" onclick="toggleAnnotation(this,'p2')">①</span>
+      <p>Conviction is not the absence of doubt. In most cases, it is doubt's most elaborate response.</p>
+    </div>
+    <div class="ea-para" data-note="THESIS PARAGRAPH — States the argument precisely: the speaker's decorated life is the shape of everything she is not willing to believe. This is more insightful than 'she suppresses her doubt.' It argues that the conviction was built as a response to doubt — which means the doubt is older and more foundational than the conviction it generated. The word 'prudent' is introduced here and tracked through the essay — this is the kind of recurring motif that creates unifying effect.">
+      <span class="ea-marker" onclick="toggleAnnotation(this,'p2')">②</span>
+      <p>In Margaret Atwood's <em>"The Interior Decorator,"</em> the speaker is absolutely convinced that her decorated life is correct. "It is prudent to thus restrain one's eden / Indoors." This is not a woman in the middle of a difficult decision. She has made it. She has named the outcome wisdom. And yet the doubt — patient, persistent, subsisting on lemon rinds in the dark — refuses to agree. Atwood's poem argues that the tension between doubts and convictions does not resolve in favour of either side: the decorated room is the precise shape of everything the speaker is not willing to believe about herself, and the doubt is the thing that keeps insisting she is wrong.</p>
+    </div>
+    <div class="ea-para" data-note="FIRST BODY — 'Prudent' is analyzed as the conviction's disguise. The observation that 'prudent' converts doubt into wisdom is an original, precise claim. The final two sentences — 'The conviction is not passive. It is effortful.' — are a stylistic choice (short, declarative fragments for emphasis) that creates the adept, competent tone the rubric rewards under Presentation.">
+      <span class="ea-marker" onclick="toggleAnnotation(this,'p2')">③</span>
+      <p>The conviction in Atwood's poem does not argue — it declares. "It is prudent to thus restrain one's eden / Indoors." The register is settled, not defensive. But the word <em>prudent</em> is where the conviction reveals its origins. Prudent means cautious, sensible, careful — the vocabulary of someone who has thought about risk and decided to minimize it. What is being "prudently" minimized here is "one's eden": paradise, the authentic full-grown self. To call the suppression of paradise wisdom is not resolution — it is the conversion of doubt into conviction by renaming it. The conviction was built on a doubt the speaker has decided she will not name as such. And "I never eat my bitter lemons" confirms the effort this requires: never implies repeated choice. The conviction is not passive. It is effortful. Each day the lemons go uneaten is a day the conviction holds — and a day the doubt waits.</p>
+    </div>
+    <div class="ea-para" data-note="SECOND BODY — The pivot on 'except' is identified as the structural moment when conviction reveals its limits. 'Except' is analyzed as a single word that collapses the entire claim — this is precise diction analysis. The 'fringed purple tablecloth' observation (that even suppression of doubt is decorated) is an original, discerning insight that most students miss. This is the kind of textual intelligence that separates Excellent from Proficient.">
+      <span class="ea-marker" onclick="toggleAnnotation(this,'p2')">④</span>
+      <p>The doubt occupies the poem's underworld. It is the devil, installed under the piano — the site of performance — and covered in a <em>"fringed purple tablecloth."</em> The tablecloth is ornate. The speaker cannot encounter even her own doubt without attempting to make it aesthetically acceptable. This detail is precise: the conviction is so thorough it governs even the act of suppression. And yet the single word <em>except</em> undoes everything that precedes it. "Everything remains in its own spot / Except the devil." The conviction claimed total control. The doubt required only one exception to collapse it. Then: <em>"I hear him sucking lemon rinds."</em> The doubt does not need permission to persist. It does not need acknowledgment from the conviction. It exists independently, in the dark, consuming the sharp and real experiences the conviction has declared off-limits — and in doing so, demonstrating that what the conviction refused to eat is, in fact, the only thing worth eating.</p>
+    </div>
+    <div class="ea-para" data-note="PERSONAL CONNECTION — Specific ('the year I was most certain about a decision'), mirrors the poem's imagery ('heard my own devil most clearly,' 'fringed tablecloth'), and critically: does NOT resolve the tension. The connection ends with doubt and conviction coexisting — which reflects Atwood's actual argument. This maturity — refusing to impose a tidy resolution — is what makes the personal reflection feel genuine rather than performed.">
+      <span class="ea-marker" onclick="toggleAnnotation(this,'p2')">⑤</span>
+      <p>In the year I was most certain about a decision — a path chosen, a future organized with enviable precision — I heard my own devil most clearly. Not in dramatic, identifiable ways. In small, nighttime, persistent ways. The conviction held in the daytime, when I was busy performing it. The doubt emerged at 3 a.m. and suggested, mildly but repeatedly, that I had mistaken the decorated room for the life. I did not resolve this tension. I found a fringed tablecloth. I covered the problem with careful arrangement and called the result prudence. What I understand now, which I did not then, is that the doubt was not a malfunction to be corrected. It was information — the part of me that had not agreed to the conviction, eating lemon rinds in the dark and refusing to be silent about it.</p>
+    </div>
+    <div class="ea-para" data-note="THIRD BODY — Returns to 'the tail sticks out' to make the final analytical move: the poem denies resolution and this denial is its argument. The claim that the tail represents 'permanent co-habitation' is original and precise. The final sentence of this paragraph — 'The conviction was never total. It was total minus the tail.' — is a stylistic choice of elegant compression. This is what 'precise stylistic choices' looks like in Presentation criteria.">
+      <span class="ea-marker" onclick="toggleAnnotation(this,'p2')">⑥</span>
+      <p>The poem's final image confirms what the preceding stanzas have been building toward: "his tail sticks out behind." The conviction persists — the speaker hasn't surrendered her project. The doubt persists — no tablecloth, no roses, no quantity of decorative cleverness can fully contain it. Atwood's choice to end here, in permanent co-habitation rather than resolution, is the poem's most honest and most important claim. The tension between doubts and convictions is not presented as a problem awaiting a solution. It is presented as a condition — one the speaker has chosen to manage through decoration, and which the tail insists on surviving regardless. The conviction was never total. It was total minus the tail.</p>
+    </div>
+    <div class="ea-para" data-note="CONCLUSION — Does not restate the thesis. It asks a new question generated by the argument: what does permanent coexistence of doubt and conviction tell us about how we actually live? The final image ('the lemon tree is still growing') is a callback to stanza 2's symbol, creating the unifying effect. The essay ends with an image, not a summary — which is both stylistically excellent and thematically appropriate for a poem that ends with an image.">
+      <span class="ea-marker" onclick="toggleAnnotation(this,'p2')">⑦</span>
+      <p>The most unsettling thing Atwood's poem suggests is not that the conviction fails — it is that the conviction never needed to succeed in order for the speaker to keep it. The decorated room is wrong and she knows it, in the specific way you know a thing when you hear it in the dark, consuming the experiences you refused. The tension between doubts and convictions, the poem argues, is what most of us are actually living — not the clean narrative of a conviction bravely held or a liberating doubt finally faced, but the ongoing arrangement of tablecloths over devils and the daily, disciplined choice not to eat the lemons. Somewhere outside the poem, the lemon tree is still growing. Sharp, and uncontained, and waiting for someone with the courage to be hungry.</p>
+    </div>
+    <div class="annotation-popup" id="popup-p2">
+      <button class="ap-close" onclick="closeAnnotation('p2')">✕</button>
+      <p class="ap-text" id="popup-p2-text"></p>
+    </div>
+  </article>
+</div>
+
+<div class="steal-section">
+  <p class="steal-label">What This Essay Does That You Should Steal</p>
+  <div class="steal-grid">
+    <div class="steal-card"><span class="steal-num">01</span><p class="steal-title">Opens with a two-sentence paradox</p><p class="steal-desc">"Conviction is not the absence of doubt. It is doubt's most elaborate response." Two sentences. One reframe. The marker knows immediately this essay will be interesting.</p></div>
+    <div class="steal-card"><span class="steal-num">02</span><p class="steal-title">Tracks one word ("prudent") through the whole essay</p><p class="steal-desc">Named in the thesis, analyzed in Body 1, echoed in the personal connection. This repetition with purpose is what creates the unifying effect.</p></div>
+    <div class="steal-card"><span class="steal-num">03</span><p class="steal-title">Notices the tablecloth is ornate</p><p class="steal-desc">"The conviction is so thorough it governs even the act of suppression." This observation — that even her repression is decorated — is original and precise. Most students skip the adjective "fringed."</p></div>
+    <div class="steal-card"><span class="steal-num">04</span><p class="steal-title">Personal connection refuses resolution</p><p class="steal-desc">The tension is not resolved in the personal section. Doubt and conviction coexist — which mirrors Atwood's argument. This maturity earns Excellent; false resolution earns Proficient.</p></div>
+    <div class="steal-card"><span class="steal-num">05</span><p class="steal-title">Uses short fragments for emphasis</p><p class="steal-desc">"The conviction is not passive. It is effortful." "The conviction was never total. It was total minus the tail." Strategic compression at key moments. This is adept tone creation.</p></div>
+    <div class="steal-card"><span class="steal-num">06</span><p class="steal-title">Ends with an image, not a summary</p><p class="steal-desc">"The lemon tree is still growing. Sharp, and uncontained, and waiting for someone with the courage to be hungry." Callbacks the symbol. Ends where the poem ends — in image, not statement.</p></div>
+  </div>
+</div>
+</div><!-- end essay2-page -->
+
+<footer>
+  ELA 30-1 Exam Preparation · Assessment Feb 23, 2026 · Margaret Atwood, <em>The Interior Decorator</em>
+</footer>
+
+<div class="page-nav">
+  <button class="nav-btn active" id="btn-study" onclick="showPage('study')">Study Guide</button>
+  <button class="nav-btn" id="btn-planning" onclick="showPage('planning')">Planning Guide</button>
+  <button class="nav-btn" id="btn-essay1" onclick="showPage('essay1')">Essay — Prompt 1</button>
+  <button class="nav-btn" id="btn-essay2" onclick="showPage('essay2')">Essay — Prompt 2</button>
+</div>
+
+<script>
+// PAGE SWITCHING
+const pages = { study:'study-page', planning:'planning-page', essay1:'essay1-page', essay2:'essay2-page' };
+const btns  = { study:'btn-study', planning:'btn-planning', essay1:'btn-essay1', essay2:'btn-essay2' };
+function showPage(name) {
+  Object.values(pages).forEach(id => document.getElementById(id).style.display='none');
+  Object.values(btns).forEach(id => document.getElementById(id).classList.remove('active'));
+  document.getElementById(pages[name]).style.display='block';
+  document.getElementById(btns[name]).classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+// STANZA TOGGLE
+function toggleStanza(card) {
+  const was = card.classList.contains('active');
+  document.querySelectorAll('.stanza-card').forEach(c => c.classList.remove('active'));
+  if (!was) card.classList.add('active');
+}
+
+// RW CARDS
+function toggleRW(card) { card.classList.toggle('open'); }
+
+// PROMPT TABS
+function switchPtab(idx) {
+  document.querySelectorAll('.ptab').forEach((t,i) => t.classList.toggle('active', i===idx));
+  document.querySelectorAll('.prompt-panel').forEach((p,i) => p.classList.toggle('active', i===idx));
+}
+
+// ESSAY ANNOTATIONS
+const openMarkers = {};
+function toggleAnnotation(marker, essayId) {
+  const popup = document.getElementById('popup-'+essayId);
+  const note = marker.closest('.ea-para').dataset.note;
+  if (openMarkers[essayId] === marker && popup.classList.contains('visible')) {
+    closeAnnotation(essayId); return;
+  }
+  if (openMarkers[essayId]) openMarkers[essayId].classList.remove('open');
+  openMarkers[essayId] = marker;
+  marker.classList.add('open');
+  document.getElementById('popup-'+essayId+'-text').textContent = note;
+  popup.classList.add('visible');
+}
+function closeAnnotation(essayId) {
+  document.getElementById('popup-'+essayId).classList.remove('visible');
+  if (openMarkers[essayId]) { openMarkers[essayId].classList.remove('open'); openMarkers[essayId]=null; }
+}
+</script>
+</body>
+</html>
